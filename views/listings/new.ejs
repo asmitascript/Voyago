@@ -1,70 +1,259 @@
+
 <% layout("layouts/boilerplate") %>
 
 <body>
-  <div class="container-listing">
-    <h3>Create a New Listing</h3>
 
-    <form action="/listings" method="post" novalidate class="needs-validation" enctype="multipart/form-data">
+    <main class="create-listing-page">
 
-      <!-- Title -->
-      <div class="mb-3">
-        <label for="title" class="form-label">Title</label>
-        <input type="text" name="listing[title]" placeholder="Add a title" class="form-control" required>
-      </div>
+        <!-- Page Introduction -->
+        <section class="form-intro">
+            <span class="form-eyebrow">THE VOYAGO COLLECTION</span>
 
-      <!-- Description -->
-      <div class="mb-3">
-        <label for="description" class="form-label">Description</label>
-        <textarea name="listing[description]" placeholder="Type a description" class="form-control" required></textarea>
-      </div>
+            <h1>Bring your space<br><em>to life.</em></h1>
 
-      <!-- Image -->
-      <div class="mb-3">
-        <label for="image" class="form-label">Upload Image</label>
-        <input type="file" id="image" name="listing[image]" class="form-control">
-      </div>
+            <p>
+                Share your extraordinary space with travellers
+                looking for their next unforgettable experience.
+            </p>
+        </section>
 
-      <!-- Price & Category -->
-      <div class="row g-3 align-items-end mb-3">
-        <div class="col-md-4">
-          <label for="price" class="form-label">Price</label>
-          <input type="number" id="price" name="listing[price]" placeholder="Enter price" class="form-control" required>
-        </div>
 
-        <div class="col-md-8">
-          <label for="category" class="form-label" style="margin-bottom: 0%;">Category</label>
-          <div class="btn-group w-100">
-            <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" id="categoryBtn">
-              Select category
-            </button>
-            <ul class="dropdown-menu w-100" style="max-height: 200px; overflow-y: auto;">
-              <% const categories = ['mountains', 'cozy beach', 'resorts', 'hotels', 'forest', 'castle', 'farms', 'cities', 'camping', 'island']; %>
-              <% categories.forEach(cat => { %>
-                <li>
-                  <a class="dropdown-item" href="#" onclick="selectCategory('<%= cat %>')">
-                    <%= cat.charAt(0).toUpperCase() + cat.slice(1) %>
-                  </a>
-                </li>
-              <% }) %>
-            </ul>
-          </div>
-          <input type="hidden" name="listing[category]" id="categoryInput">
-        </div>
-      </div>
+        <!-- Listing Form -->
+        <section class="listing-form-wrapper">
 
-      <!-- Country & Location -->
-      <div class="row mb-3">
-        <div class="col-4">
-          <label for="country" class="form-label">Country</label>
-          <input type="text" placeholder="India" name="listing[country]" class="form-control" required>
-        </div>
-        <div class="col-8">
-          <label for="location" class="form-label">Location</label>
-          <input type="text" placeholder="Kolkata, WestBengal" name="listing[location]" class="form-control" required>
-        </div>
-      </div>
+            <div class="form-heading">
+                <div>
+                    <span class="section-eyebrow">PROPERTY DETAILS</span>
+                    <h2>Create your listing</h2>
+                    <p>Tell us a little about your property.</p>
+                </div>
 
-      <button type="submit" class="btn btn-dark">Add Listing</button>
-    </form>
-  </div>
+                <span class="form-step">01 <span>/ 01</span></span>
+            </div>
+
+
+            <form action="/listings"
+                  method="post"
+                  novalidate
+                  class="needs-validation luxury-form"
+                  enctype="multipart/form-data">
+
+                <!-- Property Title -->
+                <div class="form-group mb-4">
+                    <label for="title" class="form-label">
+                        Property Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="title"
+                        name="listing[title]"
+                        placeholder="e.g. The Serene Mountain Retreat"
+                        class="form-control"
+                        required>
+
+                    <div class="invalid-feedback">
+                        Please enter a property name.
+                    </div>
+                </div>
+
+
+                <!-- Description -->
+                <div class="form-group mb-4">
+                    <label for="description" class="form-label">
+                        Property Description
+                    </label>
+
+                    <textarea
+                        id="description"
+                        name="listing[description]"
+                        placeholder="Describe what makes your property special..."
+                        class="form-control description-input"
+                        required></textarea>
+
+                    <div class="invalid-feedback">
+                        Please provide a property description.
+                    </div>
+                </div>
+
+
+                <!-- Image Upload -->
+                <div class="form-group mb-4">
+                    <label for="image" class="form-label">
+                        Property Photography
+                    </label>
+
+                    <label for="image" class="upload-area">
+
+                        <div class="upload-icon">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </div>
+
+                        <span class="upload-title">
+                            Upload your property image
+                        </span>
+
+                        <span class="upload-subtitle">
+                            Choose a high-quality photograph
+                        </span>
+
+                        <span class="upload-format">
+                            IMAGE FILE
+                        </span>
+
+                        <input
+                            type="file"
+                            id="image"
+                            name="listing[image]"
+                            accept="image/*">
+
+                    </label>
+                </div>
+
+
+                <!-- Price and Category -->
+                <div class="row g-4 mb-4">
+
+                    <div class="col-md-5">
+
+                        <label for="price" class="form-label">
+                            Price per Night
+                        </label>
+
+                        <div class="price-input-wrapper">
+                            <span>₹</span>
+
+                            <input
+                                type="number"
+                                id="price"
+                                name="listing[price]"
+                                placeholder="Enter amount"
+                                class="form-control"
+                                min="0"
+                                required>
+                        </div>
+
+                        <div class="invalid-feedback">
+                            Please enter a valid price.
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-7">
+
+                        <label for="categoryBtn" class="form-label">
+                            Property Category
+                        </label>
+
+                        <div class="dropdown w-100">
+
+                            <button
+                                type="button"
+                                class="btn category-select dropdown-toggle"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                id="categoryBtn">
+
+                                Select a category
+
+                            </button>
+
+                            <ul class="dropdown-menu category-menu w-100">
+
+                                <% const categories = ['mountains', 'cozy beach', 'resorts', 'hotels', 'forest', 'castle', 'farms', 'cities', 'camping', 'island']; %>
+
+                                <% categories.forEach(cat => { %>
+
+                                    <li>
+                                        <a
+                                            class="dropdown-item"
+                                            href="#"
+                                            onclick="selectCategory('<%= cat %>'); return false;">
+
+                                            <%= cat.charAt(0).toUpperCase() + cat.slice(1) %>
+
+                                        </a>
+                                    </li>
+
+                                <% }) %>
+
+                            </ul>
+
+                        </div>
+
+                        <input
+                            type="hidden"
+                            name="listing[category]"
+                            id="categoryInput">
+
+                    </div>
+
+                </div>
+
+
+                <!-- Country and Location -->
+                <div class="row g-4 mb-4">
+
+                    <div class="col-md-5">
+
+                        <label for="country" class="form-label">
+                            Country
+                        </label>
+
+                        <input
+                            type="text"
+                            id="country"
+                            placeholder="India"
+                            name="listing[country]"
+                            class="form-control"
+                            required>
+
+                    </div>
+
+
+                    <div class="col-md-7">
+
+                        <label for="location" class="form-label">
+                            Property Location
+                        </label>
+
+                        <input
+                            type="text"
+                            id="location"
+                            placeholder="Kolkata, West Bengal"
+                            name="listing[location]"
+                            class="form-control"
+                            required>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Submit -->
+                <div class="form-footer">
+
+                    <p>
+                        <i class="fa-solid fa-shield-halved"></i>
+                        Your property details are securely submitted.
+                    </p>
+
+                    <button type="submit" class="submit-listing-btn">
+
+                        ADD YOUR PROPERTY
+
+                        <i class="fa-solid fa-arrow-right"></i>
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
 </body>
+</html>
