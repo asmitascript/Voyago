@@ -1,79 +1,154 @@
+
 <link rel="stylesheet" href="/style/style.css">
-<nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom sticky-top shadow-sm">
-  <div class="container-fluid" style="justify-content: space-evenly;">
-    <a class="navbar-brand" href="/listings">
+
+<nav class="navbar navbar-expand-lg voyago-navbar sticky-top">
+  <div class="container-fluid voyago-nav-container">
+
+    <!-- Brand -->
+    <a class="navbar-brand voyago-brand" href="/listings">
       <i class="fa-solid fa-earth-asia"></i>
-      <p>Voyago</p>
+      <span>Voyago</span>
     </a>
 
-    <div class="navbar-nav search-container" style="align-items: center;">
-      <form class="form-inline d-flex w-50" action="/listings" method="GET">
-        <input 
-          class="form-control me-2" 
-          type="search" 
-          name="q" 
-          placeholder="Search listings..." 
-          aria-label="Search"
-          value="<%= typeof query !== 'undefined' ? query : '' %>"
-        >
-        <button class="btn btn-search" type="submit">
-          <i class="fa-solid fa-magnifying-glass"></i>
-        </button>
-      </form>
-    </div>
+    <!-- Mobile Toggle -->
+    <button
+      class="navbar-toggler voyago-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#voyagoNavbar"
+      aria-controls="voyagoNavbar"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <i class="fa-solid fa-bars"></i>
+    </button>
 
+    <div class="collapse navbar-collapse" id="voyagoNavbar">
 
-    <div class="d-flex align-items-center">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0 d-flex flex-row">
-        <li class="nav-item me-3 d-none d-sm-block">
-          <a class="nav-link" href="/listings/new">Showcase Yours</a>
+      <!-- Search -->
+      <div class="voyago-search-wrapper">
+        <form class="voyago-search" action="/listings" method="GET">
+          <input
+            type="search"
+            name="q"
+            placeholder="Where would you like to go?"
+            aria-label="Search listings"
+            value="<%= typeof query !== 'undefined' ? query : '' %>"
+          >
+
+          <button type="submit" aria-label="Search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- Navigation Links -->
+      <ul class="navbar-nav voyago-main-links">
+        <li class="nav-item">
+          <a class="nav-link" href="/listings/new">
+            Showcase Yours
+          </a>
         </li>
-
       </ul>
 
-      <!-- Right side (Auth/Profile section) -->
-      <ul class="navbar-nav ms-auto mb-2 mb-lg-0 d-flex flex-row align-items-center">
-        <% if(!currUser) { %>
-          <li class="nav-item me-3 d-none d-md-block">
-            <a class="nav-link" href="/signup"><b>Sign Up</b></a>
+      <!-- Account Section -->
+      <ul class="navbar-nav voyago-account-links">
+
+        <% if (!currUser) { %>
+          <li class="nav-item">
+            <a class="nav-link voyago-signup" href="/signup">Sign Up</a>
           </li>
-          <li class="nav-item me-3">
-            <a class="nav-link" href="/login"><b>Log In</b></a>
+
+          <li class="nav-item">
+            <a class="voyago-login" href="/login">Log In</a>
           </li>
         <% } %>
 
-        <% if(currUser) { %>
-          <li class="nav-item dropdown">
-            <a class="nav-link d-flex align-items-center" href="#" id="profileMenu" role="button">
-              <img src="https://i.pravatar.cc/40?img=12" alt="Profile" class="rounded-circle" width="36" height="36">
-            </a>
+        <% if (currUser) { %>
+          <li class="nav-item dropdown voyago-profile-dropdown">
 
-            <div class="dropdown-menu" id="accountPopup">
-              <div class="text-center mb-3">
-                <img src="https://i.pravatar.cc/100?img=12" alt="User Avatar" class="rounded-circle mb-2" width="70" height="70">
-                <h6 class="mb-0"><%= currUser.username %></h6>
-                <small class="text-muted"><%= currUser.email %></small>
+            <button
+              class="voyago-profile-trigger"
+              type="button"
+              id="profileMenu"
+              aria-expanded="false"
+              aria-label="Open account menu"
+            >
+              <img
+                src="https://i.pravatar.cc/40?img=12"
+                alt="Profile"
+                class="voyago-avatar"
+              >
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+
+            <div class="dropdown-menu voyago-account-popup" id="accountPopup">
+
+              <div class="voyago-profile-info">
+                <img
+                  src="https://i.pravatar.cc/100?img=12"
+                  alt="User Avatar"
+                  class="voyago-avatar-large"
+                >
+
+                <h6><%= currUser.username %></h6>
+                <small><%= currUser.email %></small>
+
+                <% if (currUser.role === 'admin') { %>
+                  <span class="voyago-role">Administrator</span>
+                <% } else { %>
+                  <span class="voyago-role">Voyago Member</span>
+                <% } %>
               </div>
-              <hr>
-              <% if(currUser.role === 'admin') { %>
-                <ul class="list-unstyled mb-2">
-                  <li><a class="dropdown-item" href="/admin">View Dashboard</a></li>
-                  <li><a class="dropdown-item" href="/admin/allreviews">Manage All Reviews</a></li>
-                  <li><a class="dropdown-item" href="/admin/user">Manage All Users</a></li>
-                  <li><a class="dropdown-item" href="/listings/user">Manage Your Listings</a></li>
-                </ul>
+
+              <div class="voyago-popup-divider"></div>
+
+              <% if (currUser.role === 'admin') { %>
+                <a class="dropdown-item" href="/admin">
+                  <i class="fa-solid fa-chart-line"></i>
+                  View Dashboard
+                </a>
+
+                <a class="dropdown-item" href="/admin/allreviews">
+                  <i class="fa-regular fa-comment-dots"></i>
+                  Manage All Reviews
+                </a>
+
+                <a class="dropdown-item" href="/admin/user">
+                  <i class="fa-solid fa-users"></i>
+                  Manage All Users
+                </a>
+
+                <a class="dropdown-item" href="/listings/user">
+                  <i class="fa-regular fa-building"></i>
+                  Manage Your Listings
+                </a>
+
               <% } else { %>
-                <ul class="list-unstyled mb-2">
-                  <li><a class="dropdown-item" href="/listings/user">Manage Your Listings</a></li>
-                  <li><a class="dropdown-item" href="/listings/new">Showcase Yours</a></li>
-                </ul>
+                <a class="dropdown-item" href="/listings/user">
+                  <i class="fa-regular fa-building"></i>
+                  Manage Your Listings
+                </a>
+
+                <a class="dropdown-item" href="/listings/new">
+                  <i class="fa-solid fa-plus"></i>
+                  Showcase Yours
+                </a>
               <% } %>
-              <hr>
-              <a href="/logout" class="btn btn-outline-danger w-100">Log Out</a>
+
+              <div class="voyago-popup-divider"></div>
+
+              <a href="/logout" class="voyago-logout">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                Log Out
+              </a>
+
             </div>
           </li>
         <% } %>
+
       </ul>
+
     </div>
   </div>
 </nav>
@@ -83,17 +158,20 @@
     const profileMenu = document.getElementById('profileMenu');
     const accountPopup = document.getElementById('accountPopup');
 
-    if (profileMenu) {
-      profileMenu.addEventListener('click', (e) => {
-        e.preventDefault();
-        accountPopup.classList.toggle('show');
-      });
+    if (!profileMenu || !accountPopup) return;
 
-      document.addEventListener('click', (e) => {
-        if (!profileMenu.contains(e.target) && !accountPopup.contains(e.target)) {
-          accountPopup.classList.remove('show');
-        }
-      });
-    }
+    profileMenu.addEventListener('click', (e) => {
+      e.stopPropagation();
+
+      const isOpen = accountPopup.classList.toggle('show');
+      profileMenu.setAttribute('aria-expanded', isOpen);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!profileMenu.contains(e.target) && !accountPopup.contains(e.target)) {
+        accountPopup.classList.remove('show');
+        profileMenu.setAttribute('aria-expanded', 'false');
+      }
+    });
   });
 </script>
