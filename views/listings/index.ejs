@@ -1,95 +1,224 @@
-<% layout("layouts/boilerplate")%>
+
+<% layout("layouts/boilerplate") %>
+
 <link rel="stylesheet" href="/style/style.css">
-<body>
+
+<!-- Luxury Hero -->
+<section class="voyago-hero">
+    <div class="hero-content">
+        <span class="hero-eyebrow">THE ART OF TRAVEL</span>
+
+        <h1>Discover places.<br>
+            <em>Experience more.</em>
+        </h1>
+
+        <p>
+            Exceptional stays, extraordinary destinations
+            and unforgettable journeys await.
+        </p>
+
+        <a href="#explore-stays" class="hero-link">
+            EXPLORE DESTINATIONS
+            <i class="fa-solid fa-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="hero-decoration">
+        <span>VOYAGO</span>
+        <span>TRAVEL • DISCOVER • EXPERIENCE</span>
+    </div>
+</section>
+
+
+<!-- Category Navigation -->
+<section class="category-section">
+
+    <div class="category-heading">
+        <span>FIND YOUR ESCAPE</span>
+        <p>Explore by experience</p>
+    </div>
+
     <div id="carouselExample" class="carousel slide" data-bs-ride="false">
-  <div class="carousel-inner">
 
-    <!-- Slide 1 -->
-    <div class="carousel-item active">
-      <div class="filters">
-        <div class="filter" data-category="mountains">
-          <div><i class="fa-solid fa-mountain-sun"></i></div>
-          <p>Mountains</p>
-        </div>
-        <div class="filter" data-category="cozy beach">
-          <div><i class="fa-solid fa-umbrella-beach"></i></div>
-          <p>Cozy Beach</p>
-        </div>
-        <div class="filter" data-category="resorts">
-          <div><i class="fa-solid fa-house-chimney"></i></div>
-          <p>Resorts</p>
-        </div>
-        <div class="filter" data-category="hotels">
-          <div><i class="fa-solid fa-bed"></i></div>
-          <p>Hotels</p>
-        </div>
-        <div class="filter" data-category="forest">
-          <div><i class="fa-solid fa-tree"></i></div>
-          <p>Forest</p>
-        </div>
-        <div class="filter" data-category="castle">
-          <div><i class="fa-brands fa-fort-awesome"></i></div>
-          <p>Castles</p>
-        </div>
-      </div>
-    </div>
+        <div class="carousel-inner">
 
-    <!-- Slide 2 -->
-    <div class="carousel-item">
-      <div class="filters">
-        <div class="filter" data-category="farms">
-          <div><i class="fa-solid fa-cow"></i></div>
-          <p>Farms</p>
-        </div>
-        <div class="filter" data-category="cities">
-          <div><i class="fa-solid fa-city"></i></div>
-          <p>Cities</p>
-        </div>
-        <div class="filter" data-category="camping">
-          <div><i class="fa-solid fa-tent"></i></div>
-          <p>Camping</p>
-        </div>
-        <div class="filter" data-category="desert">
-          <div><i class="fa-solid fa-sun"></i></div>
-          <p>Desert</p>
-        </div>
-        <div class="filter" data-category="island">
-          <div><i class="fa-solid fa-water"></i></div>
-          <p>Island</p>
-        </div>
-      </div>
-    </div>
+            <div class="carousel-item active">
+                <div class="filters">
 
-  </div>
-
-  <!-- Manual Navigation Buttons -->
-  <button class="carousel-control-prev slide-le" type="button" data-bs-target="#carouselExample" data-bs-slide="prev" style="background-color: black;">
-    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-    <span class="visually-hidden">Previous</span>
-  </button>
-
-  <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next" style="background-color: black;">
-    <span class="carousel-control-next-icon" aria-hidden="true"></span>
-    <span class="visually-hidden">Next</span>
-  </button>
-</div>
-
-    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-2 mt-3">
-        <% for(let listing of allListings) { %>
-            <a href="/listings/<%=listing._id%>" class="listing-link">
-                <div class="card">
-                    <img src="<%= listing.image.url%>" class="card-img-top" alt="Image of <%= listing.title %>" style="height: 20rem;">
-                    <div class="card-img-overlay">Voyago</div>
-                    <div class="card-body">
-                        <p class="card-text">
-                        <b><%= listing.title%></b>
-                        </br>
-                       &#8377; <%= listing.price.toLocaleString("en-IN")%> /night
-                        </p>
+                    <div class="filter" data-category="mountains">
+                        <i class="fa-solid fa-mountain-sun"></i>
+                        <p>Mountains</p>
                     </div>
+
+                    <div class="filter" data-category="cozy beach">
+                        <i class="fa-solid fa-umbrella-beach"></i>
+                        <p>Coastal</p>
+                    </div>
+
+                    <div class="filter" data-category="resorts">
+                        <i class="fa-solid fa-house-chimney"></i>
+                        <p>Resorts</p>
+                    </div>
+
+                    <div class="filter" data-category="hotels">
+                        <i class="fa-solid fa-bed"></i>
+                        <p>Hotels</p>
+                    </div>
+
+                    <div class="filter" data-category="forest">
+                        <i class="fa-solid fa-tree"></i>
+                        <p>Forest</p>
+                    </div>
+
+                    <div class="filter" data-category="castle">
+                        <i class="fa-brands fa-fort-awesome"></i>
+                        <p>Castles</p>
+                    </div>
+
                 </div>
-            </a>
-        <%}%>
+            </div>
+
+            <div class="carousel-item">
+                <div class="filters">
+
+                    <div class="filter" data-category="farms">
+                        <i class="fa-solid fa-cow"></i>
+                        <p>Farms</p>
+                    </div>
+
+                    <div class="filter" data-category="cities">
+                        <i class="fa-solid fa-city"></i>
+                        <p>City Stays</p>
+                    </div>
+
+                    <div class="filter" data-category="camping">
+                        <i class="fa-solid fa-tent"></i>
+                        <p>Camping</p>
+                    </div>
+
+                    <div class="filter" data-category="desert">
+                        <i class="fa-solid fa-sun"></i>
+                        <p>Desert</p>
+                    </div>
+
+                    <div class="filter" data-category="island">
+                        <i class="fa-solid fa-water"></i>
+                        <p>Islands</p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <button class="carousel-control-prev"
+            type="button"
+            data-bs-target="#carouselExample"
+            data-bs-slide="prev">
+
+            <span class="carousel-control-prev-icon"></span>
+            <span class="visually-hidden">Previous</span>
+
+        </button>
+
+        <button class="carousel-control-next"
+            type="button"
+            data-bs-target="#carouselExample"
+            data-bs-slide="next">
+
+            <span class="carousel-control-next-icon"></span>
+            <span class="visually-hidden">Next</span>
+
+        </button>
+
     </div>
-</body>
-</html>
+
+</section>
+
+
+<!-- Property Listings -->
+<main class="listings-container" id="explore-stays">
+
+    <div class="listings-heading">
+
+        <div>
+            <span class="section-eyebrow">CURATED FOR YOUR JOURNEY</span>
+
+            <h2>Stays worth <em>discovering.</em></h2>
+
+            <p>
+                From peaceful retreats to extraordinary escapes,
+                find your perfect place.
+            </p>
+        </div>
+
+        <div class="collection-label">
+            <span>THE VOYAGO COLLECTION</span>
+            <i class="fa-solid fa-compass"></i>
+        </div>
+
+    </div>
+
+
+    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-2 row-cols-1 g-4">
+
+        <% for(let listing of allListings) { %>
+
+            <a href="/listings/<%= listing._id %>" class="listing-link col">
+
+                <div class="card listing-card">
+
+                    <div class="listing-image-wrapper">
+
+                        <img
+                            src="<%= listing.image.url %>"
+                            class="card-img-top"
+                            alt="Image of <%= listing.title %>"
+                            loading="lazy">
+
+                        <span class="listing-brand">V.</span>
+
+                        <span class="image-arrow">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </span>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="listing-meta">
+                            <span>EXCLUSIVE STAY</span>
+                            <span class="listing-number">
+                                VOYAGO COLLECTION
+                            </span>
+                        </div>
+
+                        <h3 class="listing-title">
+                            <%= listing.title %>
+                        </h3>
+
+                        <div class="listing-bottom">
+
+                            <p class="listing-price">
+                                <span>₹ <%= listing.price.toLocaleString("en-IN") %></span>
+                                <span class="price-unit">/ night</span>
+                            </p>
+
+                            <span class="view-stay">
+                                VIEW STAY
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+        <% } %>
+
+    </div>
+
+</main>
