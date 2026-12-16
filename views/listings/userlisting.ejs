@@ -1,31 +1,108 @@
+
 <%- layout("layouts/boilerplate") %>
 
-<div class="container my-5">
-  <h2 class="mb-4 text-center">My Listings</h2>
+<div class="my-listings-page">
+
+  <!-- Page Header -->
+  <section class="my-listings-header">
+    <div>
+      <span class="show-eyebrow">VOYAGO / YOUR COLLECTION</span>
+      <h1>Your spaces, <em>your stories.</em></h1>
+      <p>Manage the places you've shared with the world.</p>
+    </div>
+
+    <div class="listings-count">
+      <span>YOUR LISTINGS</span>
+      <strong><%= listings.length %></strong>
+    </div>
+  </section>
 
   <% if (listings.length === 0) { %>
-    <div class="alert alert-info text-center" style="background-color: #ffabb4; color: #dc3545;">
-      You haven't created any listings yet.
-      <br>
-      <a href="/listings/new" class="btn btn-primary mt-3 my-create">Showcase One Now</a>
-    </div>
+
+    <!-- Empty State -->
+    <section class="my-listings-empty">
+      <div class="empty-state-icon">
+        <i class="fa-regular fa-building"></i>
+      </div>
+
+      <span class="section-number">A NEW CHAPTER BEGINS</span>
+      <h2>Your collection is waiting.</h2>
+      <p>You haven't shared any properties yet. Create your first listing and give travellers somewhere special to discover.</p>
+
+      <a href="/listings/new" class="submit-listing-btn">
+        Showcase a property
+        <i class="fa-solid fa-arrow-right"></i>
+      </a>
+    </section>
+
   <% } else { %>
-    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-2 g-4">
-      <% listings.forEach(listing => { %>
-        <a href="/listings/<%=listing._id%>" class="listing-link">
-                <div class="card">
-                    <img src="<%= listing.image.url%>" class="card-img-top" alt="Image of <%= listing.title %>" style="height: 20rem;">
-                    <div class="card-img-overlay">Voyago</div>
-                    <div class="card-body">
-                        <p class="card-text">
-                        <b><%= listing.title%></b>
-                        </br>
-                       &#8377; <%= listing.price.toLocaleString("en-IN")%> /night
-                        </p>
-                    </div>
-                </div>
-            </a>
-      <% }) %>
+
+    <div class="my-listings-toolbar">
+      <div>
+        <h2>Your properties</h2>
+        <p>All the places you've listed on Voyago.</p>
+      </div>
+
+      <a href="/listings/new" class="add-listing-btn">
+        <i class="fa-solid fa-plus"></i>
+        Add a listing
+      </a>
     </div>
+
+    <div class="my-listings-grid">
+
+      <% listings.forEach(listing => { %>
+
+        <a href="/listings/<%= listing._id %>" class="my-listing-card">
+
+          <div class="my-listing-image-wrapper">
+            <img
+              src="<%= listing.image.url %>"
+              alt="Image of <%= listing.title %>"
+              class="my-listing-image"
+              loading="lazy"
+            >
+
+            <span class="my-listing-badge">VOYAGO</span>
+
+            <div class="my-listing-image-overlay">
+              <span>View property <i class="fa-solid fa-arrow-right"></i></span>
+            </div>
+          </div>
+
+          <div class="my-listing-card-body">
+
+            <div class="my-listing-card-top">
+              <span class="my-listing-category">
+                <%= listing.category %>
+              </span>
+            </div>
+
+            <h3><%= listing.title %></h3>
+
+            <p class="my-listing-location">
+              <i class="fa-solid fa-location-dot"></i>
+              <%= listing.location %>, <%= listing.country %>
+            </p>
+
+            <div class="my-listing-card-footer">
+              <div class="my-listing-price">
+                <strong>₹<%= listing.price.toLocaleString("en-IN") %></strong>
+                <span>/ night</span>
+              </div>
+
+              <span class="my-listing-arrow">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              </span>
+            </div>
+
+          </div>
+        </a>
+
+      <% }) %>
+
+    </div>
+
   <% } %>
+
 </div>
