@@ -1,15 +1,176 @@
+
+/* ========================================
+   VOYAGO - ALL REVIEWS
+   Premium Admin Styling
+======================================== */
+
+body {
+    background-color: #F8F6F0;
+    color: #282B27;
+}
+
+/* Main Container */
+.page-container {
+    max-width: 1200px;
+    margin: 65px auto;
+    padding: 0 30px;
+}
+
+/* Page Heading */
+.page-title {
+    font-size: 2.4rem;
+    font-weight: 600;
+    color: #233C32;
+    text-align: center;
+    margin-bottom: 45px;
+    letter-spacing: -0.8px;
+}
+
+.page-title::after {
+    content: "";
+    display: block;
+    width: 55px;
+    height: 3px;
+    background-color: #B69A68;
+    margin: 16px auto 0;
+    border-radius: 5px;
+}
+
+/* Review Grid */
 .review-cards-container {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 20px;
-  }
-  .review-card {
-    background: #fff;
-    border-radius: 8px;
-    padding: 20px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    transition: transform 0.2s;
-  }
-  .review-card:hover { transform: translateY(-5px); }
-  .listing-link { color: #0077b6; text-decoration: none; }
-  .listing-link:hover { text-decoration: underline; }
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+}
+
+/* Review Card */
+.review-card {
+    background: #fffefa;
+    border: 1px solid rgba(182, 154, 104, 0.25);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.review-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(35, 60, 50, 0.09);
+}
+
+/* Card Content */
+.review-card-body {
+    padding: 27px;
+}
+
+/* Username */
+.review-user {
+    color: #233C32;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+/* General Information */
+.review-card-body p {
+    color: #66685F;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    margin-bottom: 12px;
+}
+
+/* Listing Link */
+.listing-link {
+    color: #233C32;
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid #B69A68;
+    transition: color 0.2s ease;
+}
+
+.listing-link:hover {
+    color: #B69A68;
+}
+
+/* Email */
+.review-user-email {
+    font-size: 0.85rem !important;
+    color: #85857C !important;
+    overflow-wrap: anywhere;
+}
+
+/* Review Comment */
+.review-comment {
+    background: #F8F6F0;
+    border-left: 3px solid #B69A68;
+    padding: 16px;
+    margin: 20px 0 !important;
+    border-radius: 0 8px 8px 0;
+    color: #282B27 !important;
+    font-style: italic;
+}
+
+/* Rating */
+.review-rating {
+    color: #233C32 !important;
+    font-weight: 600;
+}
+
+.review-rating::first-letter {
+    color: #B69A68;
+}
+
+/* Review Date */
+.review-date {
+    display: block;
+    color: #929188;
+    font-size: 0.8rem;
+    margin: 15px 0 20px;
+}
+
+/* Delete Button */
+.delete-review-btn {
+    background: #233C32;
+    color: #F8F6F0;
+    border: 1px solid #233C32;
+    padding: 9px 20px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.delete-review-btn:hover {
+    background: #B69A68;
+    border-color: #B69A68;
+    color: #282B27;
+}
+
+/* Empty State */
+.no-reviews {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    background: #fffefa;
+    border: 1px solid rgba(182, 154, 104, 0.25);
+    border-radius: 12px;
+    color: #77786F;
+    font-size: 1rem;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .page-container {
+        margin: 40px auto;
+        padding: 0 18px;
+    }
+
+    .page-title {
+        font-size: 1.9rem;
+        margin-bottom: 30px;
+    }
+
+    .review-cards-container {
+        grid-template-columns: 1fr;
+    }
+}

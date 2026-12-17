@@ -161,64 +161,93 @@
 
 
     <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-2 row-cols-1 g-4">
+        <% if (allListings.length === 0) { %>
+            <p class="no-listings">
+                No stays found. Try another search or category.
+            </p>
+        <% } else { %>
+            <% for(let listing of allListings) { %>
+                    <a href="/listings/<%= listing._id %>" class="listing-link col">
 
-        <% for(let listing of allListings) { %>
+                        <div class="card listing-card">
 
-            <a href="/listings/<%= listing._id %>" class="listing-link col">
+                            <div class="listing-image-wrapper">
 
-                <div class="card listing-card">
+                                <img
+                                    src="<%= listing.image.url %>"
+                                    class="card-img-top"
+                                    alt="Image of <%= listing.title %>"
+                                    loading="lazy">
 
-                    <div class="listing-image-wrapper">
+                                <span class="listing-brand">V.</span>
 
-                        <img
-                            src="<%= listing.image.url %>"
-                            class="card-img-top"
-                            alt="Image of <%= listing.title %>"
-                            loading="lazy">
+                                <span class="image-arrow">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </span>
 
-                        <span class="listing-brand">V.</span>
+                            </div>
 
-                        <span class="image-arrow">
-                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                        </span>
+                            <div class="card-body">
 
-                    </div>
+                                <div class="listing-meta">
+                                    <span>EXCLUSIVE STAY</span>
+                                    <span class="listing-number">
+                                        VOYAGO COLLECTION
+                                    </span>
+                                </div>
 
-                    <div class="card-body">
+                                <h3 class="listing-title">
+                                    <%= listing.title %>
+                                </h3>
 
-                        <div class="listing-meta">
-                            <span>EXCLUSIVE STAY</span>
-                            <span class="listing-number">
-                                VOYAGO COLLECTION
-                            </span>
+                                <div class="listing-bottom">
+
+                                    <p class="listing-price">
+                                        <span>₹ <%= listing.price.toLocaleString("en-IN") %></span>
+                                        <span class="price-unit">/ night</span>
+                                    </p>
+
+                                    <span class="view-stay">
+                                        VIEW STAY
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </span>
+
+                                </div>
+
+                            </div>
+
                         </div>
 
-                        <h3 class="listing-title">
-                            <%= listing.title %>
-                        </h3>
+                    </a>
 
-                        <div class="listing-bottom">
+                <% } %>
+            <% } %>
+        
 
-                            <p class="listing-price">
-                                <span>₹ <%= listing.price.toLocaleString("en-IN") %></span>
-                                <span class="price-unit">/ night</span>
-                            </p>
+        <% if (totalPages > 1) { %>
+        <nav class="pagination-container">
 
-                            <span class="view-stay">
-                                VIEW STAY
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </span>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
+            <% if (currentPage > 1) { %>
+            <a href="?page=<%= currentPage - 1 %>&q=<%= encodeURIComponent(query) %>&category=<%= encodeURIComponent(selectedCategory) %>">
+                Previous
             </a>
+            <% } %>
 
+            <span>
+            Page <%= currentPage %> of <%= totalPages %>
+            </span>
+
+            <% if (currentPage < totalPages) { %>
+            <a href="?page=<%= currentPage + 1 %>&q=<%= encodeURIComponent(query) %>&category=<%= encodeURIComponent(selectedCategory) %>">
+                Next
+            </a>
+            <% } %>
+
+        </nav>
         <% } %>
 
+
     </div>
+    
 
 </main>

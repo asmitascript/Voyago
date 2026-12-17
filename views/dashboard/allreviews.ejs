@@ -4,6 +4,12 @@
 <body>
   <div class="page-container">
     <h2 class="page-title">All Reviews</h2>
+    <% if (review.listing) { %>
+      <form method="POST"
+            action="/listings/<%= review.listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+        <button type="submit" class="delete-review-btn">Delete Review</button>
+      </form>
+    <% } %>
 
     <div class="review-cards-container">
       <% if (reviews.length > 0) { %>

@@ -1,0 +1,232 @@
+
+/* ========================================
+   VOYAGO - ADMIN DASHBOARD
+   Premium Forest Green Identity
+======================================== */
+
+body {
+    background: #F8F6F0;
+    color: #282B27;
+}
+
+/* Dashboard Container */
+
+.dashboard-container {
+    max-width: 1200px;
+    margin: 75px auto;
+    padding: 0 30px;
+}
+
+/* Header */
+
+.dashboard-header {
+    text-align: center;
+    margin-bottom: 65px;
+}
+
+.dashboard-eyebrow {
+    display: inline-block;
+    color: #B69A68;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin-bottom: 15px;
+}
+
+.dashboard-title {
+    color: #233C32;
+    font-size: 2.7rem;
+    font-weight: 600;
+    letter-spacing: -1px;
+    margin-bottom: 15px;
+}
+
+.dashboard-description {
+    color: #77786F;
+    font-size: 0.95rem;
+    line-height: 1.7;
+}
+
+/* Cards Layout */
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+/* Card Link */
+
+.dashboard-card-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+/* Dashboard Card */
+
+.dashboard-card {
+    height: 100%;
+    min-height: 300px;
+    padding: 30px;
+    background: #FFFEFA;
+    border: 1px solid rgba(182, 154, 104, 0.25);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease,
+                box-shadow 0.3s ease,
+                border-color 0.3s ease;
+}
+
+.dashboard-card-link:hover .dashboard-card {
+    transform: translateY(-7px);
+    border-color: #B69A68;
+    box-shadow: 0 15px 35px rgba(35, 60, 50, 0.10);
+}
+
+/* Card Top */
+
+.dashboard-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 35px;
+}
+
+.dashboard-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.2rem;
+}
+
+.dashboard-icon.listings {
+    background: #233C32;
+    color: #F8F6F0;
+}
+
+.dashboard-icon.users {
+    background: rgba(182, 154, 104, 0.18);
+    color: #9C7E4F;
+}
+
+.dashboard-icon.reviews {
+    background: rgba(35, 60, 50, 0.09);
+    color: #233C32;
+}
+
+.card-label {
+    font-size: 0.65rem;
+    letter-spacing: 1.4px;
+    font-weight: 700;
+    color: #A19D91;
+}
+
+/* Card Content */
+
+.dashboard-card-body {
+    flex-grow: 1;
+}
+
+.card-title {
+    color: #233C32;
+    font-size: 2.8rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+    letter-spacing: -1px;
+}
+
+.card-subtitle {
+    color: #282B27;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.card-description {
+    color: #85857C;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+/* Card Footer */
+
+.card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 20px;
+    margin-top: 25px;
+    border-top: 1px solid rgba(182, 154, 104, 0.25);
+    color: #233C32;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.card-footer i {
+    color: #B69A68;
+    transition: transform 0.3s ease;
+}
+
+.dashboard-card-link:hover .card-footer i {
+    transform: translateX(5px);
+}
+
+/* Bottom Branding */
+
+.dashboard-bottom {
+    text-align: center;
+    margin-top: 85px;
+}
+
+.dashboard-bottom span {
+    color: #B69A68;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+}
+
+.dashboard-bottom p {
+    color: #929188;
+    font-size: 0.82rem;
+    margin-top: 8px;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+    .dashboard-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .dashboard-container {
+        margin: 45px auto;
+        padding: 0 18px;
+    }
+
+    .dashboard-header {
+        margin-bottom: 40px;
+    }
+
+    .dashboard-title {
+        font-size: 2rem;
+    }
+
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-card {
+        min-height: 270px;
+    }
+
+    .dashboard-bottom {
+        margin-top: 55px;
+    }
+}

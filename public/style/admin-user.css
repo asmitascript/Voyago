@@ -1,0 +1,234 @@
+
+/* ========================================
+   VOYAGO - ALL USERS
+   Premium Admin Styling
+======================================== */
+
+body {
+    background-color: #F8F6F0;
+    color: #282B27;
+}
+
+/* Main Container */
+
+.page-container {
+    max-width: 1200px;
+    margin: 70px auto;
+    padding: 0 30px;
+}
+
+/* Header */
+
+.users-header {
+    text-align: center;
+    margin-bottom: 55px;
+}
+
+.users-eyebrow {
+    color: #B69A68;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.page-title {
+    color: #233C32;
+    font-size: 2.5rem;
+    font-weight: 600;
+    letter-spacing: -0.8px;
+    margin-top: 12px;
+    margin-bottom: 12px;
+}
+
+.page-title::after {
+    content: "";
+    display: block;
+    width: 55px;
+    height: 3px;
+    background: #B69A68;
+    margin: 16px auto;
+    border-radius: 5px;
+}
+
+.users-description {
+    color: #85857C;
+    font-size: 0.95rem;
+}
+
+/* User Grid */
+
+.user-cards-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+/* User Card */
+
+.user-card {
+    background: #FFFEFA;
+    border: 1px solid rgba(182, 154, 104, 0.25);
+    border-radius: 14px;
+    padding: 27px;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease,
+                box-shadow 0.3s ease,
+                border-color 0.3s ease;
+}
+
+.user-card:hover {
+    transform: translateY(-5px);
+    border-color: #B69A68;
+    box-shadow: 0 12px 30px rgba(35, 60, 50, 0.09);
+}
+
+/* Card Top */
+
+.user-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.user-avatar {
+    width: 48px;
+    height: 48px;
+    background: #233C32;
+    color: #F8F6F0;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.1rem;
+}
+
+.user-status {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #9C7E4F;
+    background: rgba(182, 154, 104, 0.13);
+    padding: 7px 10px;
+    border-radius: 20px;
+}
+
+/* User Details */
+
+.user-card-body {
+    flex-grow: 1;
+}
+
+.user-name {
+    color: #233C32;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    overflow-wrap: anywhere;
+}
+
+.user-email {
+    color: #77786F;
+    font-size: 0.87rem;
+    margin-bottom: 18px;
+    overflow-wrap: anywhere;
+}
+
+.user-email i {
+    color: #B69A68;
+    margin-right: 7px;
+}
+
+.user-joined {
+    color: #929188;
+    font-size: 0.8rem;
+}
+
+.user-joined i {
+    color: #B69A68;
+    margin-right: 6px;
+}
+
+/* Card Footer */
+
+.user-card-footer {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(182, 154, 104, 0.22);
+}
+
+/* Delete Button */
+
+.delete-user-btn {
+    width: 100%;
+    padding: 10px 15px;
+    background: #233C32;
+    border: 1px solid #233C32;
+    border-radius: 7px;
+    color: #F8F6F0;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.delete-user-btn i {
+    margin-right: 7px;
+}
+
+.delete-user-btn:hover {
+    background: #B69A68;
+    border-color: #B69A68;
+    color: #282B27;
+}
+
+/* Empty State */
+
+.no-users {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 65px 20px;
+    background: #FFFEFA;
+    border: 1px solid rgba(182, 154, 104, 0.25);
+    border-radius: 14px;
+}
+
+.no-users i {
+    font-size: 2.5rem;
+    color: #B69A68;
+    margin-bottom: 18px;
+}
+
+.no-users h4 {
+    color: #233C32;
+    font-weight: 600;
+}
+
+.no-users p {
+    color: #85857C;
+    font-size: 0.9rem;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+    .user-cards-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .page-container {
+        margin: 45px auto;
+        padding: 0 18px;
+    }
+
+    .page-title {
+        font-size: 2rem;
+    }
+
+    .user-cards-container {
+        grid-template-columns: 1fr;
+    }
+}
