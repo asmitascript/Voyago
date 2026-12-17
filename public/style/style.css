@@ -1547,6 +1547,176 @@ html {
   font-size: 11px;
 }
 
+
+/* ========================================
+   VOYAGO - ADD REVIEW FORM
+======================================== */
+
+.add-review-section {
+    margin-top: 35px;
+    padding: 28px;
+    background: #FFFEFA;
+    border: 1px solid rgba(182, 154, 104, 0.3);
+    border-radius: 14px;
+}
+
+.add-review-heading {
+    margin-bottom: 25px;
+}
+
+.add-review-heading h3 {
+    color: #233C32;
+    font-size: 1.45rem;
+    font-weight: 600;
+    margin: 12px 0;
+}
+
+.add-review-heading p {
+    color: #85857C;
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+/* Form Groups */
+
+.luxury-review-form .form-group {
+    margin-bottom: 22px;
+}
+
+.luxury-review-form .form-group > label {
+    display: block;
+    color: #233C32;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+/* Star Rating */
+
+.star-rating {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 9px;
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+.star-rating input {
+    display: none;
+}
+
+.star-rating label {
+    color: #D9D5CA;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.star-rating label:hover,
+.star-rating label:hover ~ label,
+.star-rating input:checked ~ label {
+    color: #B69A68;
+}
+
+.star-rating label:hover {
+    transform: scale(1.12);
+}
+
+.star-rating input:focus-visible + label {
+    outline: 2px solid #233C32;
+    outline-offset: 4px;
+}
+
+/* Review Textarea */
+
+.luxury-review-form textarea {
+    width: 100%;
+    background: #F8F6F0;
+    color: #282B27;
+    border: 1px solid rgba(182, 154, 104, 0.4);
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.luxury-review-form textarea:focus {
+    border-color: #233C32;
+    box-shadow: 0 0 0 3px rgba(35, 60, 50, 0.08);
+}
+
+.luxury-review-form textarea::placeholder {
+    color: #A5A297;
+}
+
+.luxury-review-form .form-group small {
+    display: block;
+    margin-top: 8px;
+    color: #929188;
+    font-size: 0.75rem;
+}
+
+/* Submit Button */
+
+.submit-review-btn {
+    width: 100%;
+    background: #233C32;
+    color: #F8F6F0;
+    border: 1px solid #233C32;
+    padding: 13px 20px;
+    border-radius: 7px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.submit-review-btn i {
+    margin-left: 9px;
+    color: #B69A68;
+}
+
+.submit-review-btn:hover {
+    background: #B69A68;
+    border-color: #B69A68;
+    color: #282B27;
+}
+
+.submit-review-btn:hover i {
+    color: #282B27;
+}
+
+/* Login Prompt */
+
+.review-login-prompt {
+    margin-top: 30px;
+    padding: 24px;
+    background: #F8F6F0;
+    border: 1px solid rgba(182, 154, 104, 0.3);
+    border-radius: 10px;
+    text-align: center;
+}
+
+.review-login-prompt p {
+    color: #282B27;
+    margin-bottom: 10px;
+}
+
+.review-login-prompt a {
+    color: #233C32;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: #B69A68;
+    text-underline-offset: 4px;
+}
+
+
 /* Location section */
 
 .property-location-section {

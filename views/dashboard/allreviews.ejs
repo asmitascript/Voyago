@@ -1,16 +1,10 @@
 <%- layout("layouts/boilerplate") %>
-<link rel="stylesheet" href="/style/allreviews.js">
+<link rel="stylesheet" href="/style/allreviews.css">
 
 <body>
   <div class="page-container">
     <h2 class="page-title">All Reviews</h2>
-    <% if (review.listing) { %>
-      <form method="POST"
-            action="/listings/<%= review.listing._id %>/reviews/<%= review._id %>?_method=DELETE">
-        <button type="submit" class="delete-review-btn">Delete Review</button>
-      </form>
-    <% } %>
-
+    
     <div class="review-cards-container">
       <% if (reviews.length > 0) { %>
         <% reviews.forEach(review => { %>
@@ -31,7 +25,7 @@
 
               <p class="review-user-email">Email: <%= review.author ? review.author.email : "N/A" %></p>
               <p class="review-comment">"<%= review.comment %>"</p>
-              <p class="review-rating">Rating: <%= review.rating %> / 5</p>
+              <p class="review-rating"> Rating: <%= review.rating %> / 5</p>
               <small class="review-date">Reviewed on: <%= review.createdAt.toDateString() %></small>
               <form method="POST" action="/listings/<%= review.listing._id %>/reviews/<%= review._id %>?_method=DELETE">
                 <button class="btn btn-danger btn-sm">Delete</button>
