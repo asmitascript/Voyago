@@ -1,13 +1,13 @@
+
 const User = require("../models/user.js");
 
-
-//signUpPage
-module.exports.signUp = (req, res)=>{
+// Signup page
+module.exports.signUp = (req, res) => {
     res.render("users/signup.ejs");
 };
 
-//post signUp
-module.exports.postSignUp = async (req, res) => {
+// Register user
+module.exports.postSignUp = async (req, res, next) => {
     try {
         const { username, email, password } = req.body;
 
@@ -16,7 +16,10 @@ module.exports.postSignUp = async (req, res) => {
         const registeredUser = await User.register(newUser, password);
 
         req.login(registeredUser, (err) => {
-            if (err) throw err;
+            if (err) {
+                return next(err);
+            }
+
             req.flash("success", "Welcome to Voyago!");
             res.redirect("/listings");
         });
@@ -25,28 +28,32 @@ module.exports.postSignUp = async (req, res) => {
         req.flash("error", error.message);
         res.redirect("/signup");
     }
-}; 
+};
 
-
-//logIn page
-module.exports.login = (req, res)=>{
+// Login page
+module.exports.login = (req, res) => {
     res.render("users/login.ejs");
 };
 
-//post LogIn
+// Login success
 module.exports.postLogIn = (req, res) => {
     req.flash("success", "Welcome back to Voyago!");
-    let redirectUrl = res.locals.redirectUrl || "/listings";
+
+    const redirectUrl = res.locals.redirectUrl || "/listings";
+
+    delete req.session.redirectUrl;
+
     res.redirect(redirectUrl);
 };
 
-//logout
-module.exports.logOut = (req, res)=>{
-    req.logout((err)=>{
-        if(err){
+// Logout
+module.exports.logOut = (req, res, next) => {
+    req.logout((err) => {
+        if (err) {
             return next(err);
         }
-        req.flash("success", "You are successfully LoggedOut");
+
+        req.flash("success", "You have successfully logged out!");
         res.redirect("/listings");
-    })
+    });
 };

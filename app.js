@@ -6,13 +6,17 @@ const dns = require("dns");
 dns.setServers(["8.8.8.8"]);
 
 const express = require("express");
+
 const app = express();
+app.set("trust proxy", 1);
+
 const mongoose = require("mongoose");
 const path = require("path");
 const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
 const session = require("express-session");
 const MongoStore = require("connect-mongo");
+
 const flash = require("connect-flash");
 const passport = require("passport");
 const localStategy = require("passport-local");
@@ -65,11 +69,12 @@ const sessionOption = {
     store,
     secret: process.env.SECRET_KEY,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
     cookie: {
-        expires: Date.now() + 7 * 24 * 60 * 60 *1000,
-        maxAge: 7 * 24 * 60 *60 * 1000,
-        httpOnly: true
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 7 * 24 * 60 * 60 * 1000
     }
 }
 
@@ -92,10 +97,9 @@ app.use((req, res, next)=>{
     next();
 });
 
-
+app.use("/", userRouter);
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
-app.use("/", userRouter);
 app.use("/admin", adminRouter);
 
 

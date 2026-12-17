@@ -1,44 +1,43 @@
 const Listing = require("../models/listings");
 const GEOAPIFY_KEY = process.env.GEOAPIFY_KEY;
 
-//Index
+
+// Index
 module.exports.index = async (req, res) => {
   try {
     const { q, category } = req.query;
     let searchQuery = {};
 
-    //Category filter (from filter buttons)
+    // Category filter
     if (category && category.trim() !== "") {
       searchQuery.category = category.toLowerCase();
     }
 
-    //Search filter (from navbar)
+    // Search filter
     if (q && q.trim() !== "") {
       const fullQuery = q.trim().toLowerCase();
 
-      // Recognize multi-word categories FIRST
       const categoryKeywords = [
         "mountains", "cozy beach", "resorts", "hotels",
         "forest", "castle", "farms", "cities",
         "camping", "island"
       ];
 
-      // Detect if the full query includes any category keyword (multi-word aware)
       const categoryMatch = categoryKeywords.find(cat =>
         fullQuery.includes(cat)
       );
 
       if (categoryMatch && !searchQuery.category) {
-        searchQuery.category = categoryMatch.toLowerCase();
+        searchQuery.category = categoryMatch;
       }
 
-      // Split into individual keywords (for text matching)
       const keywords = fullQuery.split(/\s+/);
 
-      // Build the $or condition for text-based search
       searchQuery.$or = [];
+
       for (let kw of keywords) {
-        const regex = new RegExp(kw, "i"); // case-insensitive
+        const regex = new RegExp(kw, "i");
+
         searchQuery.$or.push(
           { title: { $regex: regex } },
           { location: { $regex: regex } },
@@ -48,13 +47,27 @@ module.exports.index = async (req, res) => {
       }
     }
 
-    const allListings = await Listing.find(searchQuery).populate("owner");
+    // Pagination
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = 9;
+    const skip = (page - 1) * limit;
+
+    const totalListings = await Listing.countDocuments(searchQuery);
+    const totalPages = Math.ceil(totalListings / limit);
+
+    const allListings = await Listing.find(searchQuery)
+      .populate("owner")
+      .skip(skip)
+      .limit(limit);
 
     res.render("listings/index.ejs", {
       allListings,
       selectedCategory: category || searchQuery.category || "",
-      query: q || ""
+      query: q || "",
+      currentPage: page,
+      totalPages
     });
+
   } catch (err) {
     res.status(500).send("Server Error");
   }
