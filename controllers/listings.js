@@ -51,26 +51,32 @@ module.exports.index = async (req, res) => {
         .filter(Boolean);
     }
 
-    // Pagination
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = 9;
-    const skip = (page - 1) * limit;
 
-    // Count, then fetch one page, for a given filter
+    // Count, clamp the page number, then fetch one page, for a given filter
     const runQuery = async (filter, ranked) => {
-      const total = await Listing.countDocuments(filter);
+      const isEmpty = Object.keys(filter).length === 0;
+      const total = isEmpty
+        ? await Listing.estimatedDocumentCount() // metadata only, no scan
+        : await Listing.countDocuments(filter);
+      const totalPages = Math.ceil(total / limit);
+      const currentPage = Math.min(page, Math.max(1, totalPages));
+      const skip = (currentPage - 1) * limit;
+
       const cursor = ranked
         ? Listing.find(filter, { score: { $meta: "textScore" } }).sort({ score: { $meta: "textScore" }, _id: 1 })
-        : Listing.find(filter);
+        : Listing.find(filter).sort({ _id: 1 });
       const listings = await cursor.populate("owner").skip(skip).limit(limit);
-      return { total, listings };
+
+      return { listings, totalPages, currentPage };
     };
 
     let result;
     if (words.length === 1) {
       // One word: fast path through the text index
       result = await runQuery({ ...base, $text: { $search: words[0] } }, true);
-      if (result.total === 0) {
+      if (result.listings.length === 0 && result.totalPages === 0) {
         // No whole-word match; fall back to partial matching ("lis" finds Lisbon)
         result = await runQuery(buildRegexFilter(base, words), false);
       }
@@ -84,8 +90,8 @@ module.exports.index = async (req, res) => {
       allListings: result.listings,
       selectedCategory: base.category || "",
       query: rawQuery,
-      currentPage: page,
-      totalPages: Math.ceil(result.total / limit),
+      currentPage: result.currentPage,
+      totalPages: result.totalPages,
     });
   } catch (err) {
     console.error(err);

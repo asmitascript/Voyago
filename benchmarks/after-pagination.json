@@ -1,0 +1,74 @@
+{
+  "label": "after-pagination",
+  "mode": "final",
+  "date": "2026-12-18T07:13:32.328Z",
+  "totalListings": 50101,
+  "results": [
+    {
+      "Query": "Category filter (castle)",
+      "Scan type": "IXSCAN (uses index)",
+      "Page docs examined": 9,
+      "Page keys examined": 9,
+      "Page server ms": 0,
+      "Count docs examined": 0,
+      "Count keys examined": 4952,
+      "Count server ms": 4,
+      "Find ms (with network)": 75
+    },
+    {
+      "Query": "Category filter, page 40",
+      "Scan type": "IXSCAN (uses index)",
+      "Page docs examined": 9,
+      "Page keys examined": 360,
+      "Page server ms": 0,
+      "Count docs examined": 0,
+      "Count keys examined": 4952,
+      "Count server ms": 4,
+      "Find ms (with network)": 102
+    },
+    {
+      "Query": "Search: one word (lisbon)",
+      "Scan type": "TEXT index (uses index)",
+      "Page docs examined": 1382,
+      "Page keys examined": 1382,
+      "Page server ms": 5,
+      "Count docs examined": 1382,
+      "Count keys examined": 1382,
+      "Count server ms": 3,
+      "Find ms (with network)": 102
+    },
+    {
+      "Query": "Search: three words (quiet view paris)",
+      "Scan type": "IXSCAN (uses index)",
+      "Page docs examined": 38,
+      "Page keys examined": 38,
+      "Page server ms": 0,
+      "Count docs examined": 50101,
+      "Count keys examined": 0,
+      "Count server ms": 162,
+      "Find ms (with network)": 103
+    },
+    {
+      "Query": "Search: 'cozy beach goa'",
+      "Scan type": "TEXT index (uses index)",
+      "Page docs examined": 2956,
+      "Page keys examined": 1478,
+      "Page server ms": 6,
+      "Count docs examined": 2956,
+      "Count keys examined": 1478,
+      "Count server ms": 4,
+      "Find ms (with network)": 103
+    },
+    {
+      "Query": "No filter, page 500 (deep page)",
+      "Scan type": "IXSCAN (uses index)",
+      "Page docs examined": 9,
+      "Page keys examined": 4500,
+      "Page server ms": 2,
+      "Count docs examined": 0,
+      "Count keys examined": 0,
+      "Count server ms": 0,
+      "Find ms (with network)": 102
+    }
+  ]
+}

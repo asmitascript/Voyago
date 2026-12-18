@@ -11,54 +11,56 @@ const mongoose = require("mongoose");
 const Listing = require("../models/listings.js");
 
 // Usage:
-//   node scripts/benchmark.js before               (regex search, the original behaviour)
-//   node scripts/benchmark.js after-search text    (text-index search)
+//   node scripts/benchmark.js before            (original regex search)
+//   node scripts/benchmark.js after-final final (same logic as the controller)
 const label = process.argv[2] || "before";
-const USE_TEXT = process.argv[3] === "text";
+const FINAL = process.argv[3] === "final";
 const RUNS = 7;
 
 const categoryKeywords = [
     "mountains", "cozy beach", "resorts", "hotels", "forest",
     "castle", "farms", "cities", "camping", "island",
 ];
+
+const escapeRegex = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+function regexOr(words, escape) {
+    const or = [];
+    for (const w of words) {
+        const regex = new RegExp(escape ? escapeRegex(w) : w, "i");
+        or.push(
+            { title: { $regex: regex } },
+            { location: { $regex: regex } },
+            { country: { $regex: regex } },
+            { description: { $regex: regex } }
+        );
+    }
+    return or;
+}
+
 function buildFilter(q, category) {
     const filter = {};
     if (category) filter.category = category.toLowerCase();
+    if (!q) return filter;
 
-    if (q) {
-        let fullQuery = q.trim().toLowerCase();
+    let text = q.trim().toLowerCase();
+    const match = categoryKeywords.find((c) => text.includes(c));
+    if (match && !filter.category) filter.category = match;
 
-        if (USE_TEXT) {
-            // Pull a recognised category phrase out of the text and use it as a category filter instead
-            const match = categoryKeywords.find((c) => fullQuery.includes(c));
-            if (match && !filter.category) {
-                filter.category = match;
-                fullQuery = fullQuery.replace(match, " ");
-            }
+    if (!FINAL) {
+        // Original behaviour: the category phrase also stays in the search words
+        filter.$or = regexOr(text.split(/\s+/), false);
+        return filter;
+    }
 
-            // Quote each word so MongoDB requires ALL of them instead of ANY
-            const words = fullQuery
-                .split(/\s+/)
-                .map((w) => w.replace(/["\\]/g, ""))
-                .filter(Boolean);
-            if (words.length) {
-                filter.$text = { $search: words.map((w) => `"${w}"`).join(" ") };
-            }
-        } else {
-            const match = categoryKeywords.find((c) => fullQuery.includes(c));
-            if (match && !filter.category) filter.category = match;
+    // Controller behaviour: a category phrase is removed from the search words
+    if (match && filter.category === match) text = text.replace(match, " ");
+    const words = text.split(/\s+/).map((w) => w.replace(/["\\]/g, "")).filter(Boolean);
 
-            filter.$or = [];
-            for (const kw of fullQuery.split(/\s+/)) {
-                const regex = new RegExp(kw, "i");
-                filter.$or.push(
-                    { title: { $regex: regex } },
-                    { location: { $regex: regex } },
-                    { country: { $regex: regex } },
-                    { description: { $regex: regex } }
-                );
-            }
-        }
+    if (words.length === 1) {
+        filter.$text = { $search: words[0] };
+    } else if (words.length > 1) {
+        filter.$or = regexOr(words, true);
     }
     return filter;
 }
@@ -85,7 +87,6 @@ function scanType(explain) {
     return "other";
 }
 
-// Text searches are ranked by relevance, like the app will do
 function pageQuery(c) {
     if (c.filter.$text) {
         return Listing.find(c.filter, { score: { $meta: "textScore" } })
@@ -94,7 +95,7 @@ function pageQuery(c) {
             .limit(9)
             .lean();
     }
-    return Listing.find(c.filter).skip(c.skip).limit(9).lean();
+    return Listing.find(c.filter).sort({ _id: 1 }).skip(c.skip).limit(9).lean();
 }
 
 async function timeIt(fn) {
@@ -112,7 +113,7 @@ async function run() {
     await mongoose.connect(process.env.ATLASDB_URL);
     const total = await Listing.estimatedDocumentCount();
     console.log(`Connected. Listings in collection: ${total}`);
-    console.log(`Search mode: ${USE_TEXT ? "text index" : "regex"}\n`);
+    console.log(`Mode: ${FINAL ? "final (controller logic)" : "original regex"}\n`);
 
     const results = [];
 
@@ -120,9 +121,12 @@ async function run() {
         const explain = await pageQuery(c).explain("executionStats");
         const stats = explain.executionStats;
 
-        // A count must look at every match; explaining the same filter without a limit measures that
-        const countExplain = await Listing.find(c.filter, { _id: 1 }).lean().explain("executionStats");
-        const countStats = countExplain.executionStats;
+        // The app uses estimatedDocumentCount() (metadata only) when there is no filter,
+        // so it reads no documents; every other count scans its matches.
+        const isEmptyFilter = Object.keys(c.filter).length === 0;
+        const countStats = isEmptyFilter
+            ? { totalDocsExamined: 0, totalKeysExamined: 0, executionTimeMillis: 0 }
+            : (await Listing.find(c.filter, { _id: 1 }).lean().explain("executionStats")).executionStats;
 
         const wallMs = await timeIt(() => pageQuery(c).exec());
 
@@ -146,7 +150,7 @@ async function run() {
     const file = path.join(dir, `${label}.json`);
     fs.writeFileSync(
         file,
-        JSON.stringify({ label, mode: USE_TEXT ? "text" : "regex", date: new Date().toISOString(), totalListings: total, results }, null, 2)
+        JSON.stringify({ label, mode: FINAL ? "final" : "regex", date: new Date().toISOString(), totalListings: total, results }, null, 2)
     );
     console.log(`\nSaved to ${file}`);
 
