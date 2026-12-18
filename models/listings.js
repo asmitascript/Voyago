@@ -57,6 +57,12 @@ listingSchema.post("findOneAndDelete", async(listing)=>{
         await review.deleteMany({ _id: { $in: listing.reviews } });
     }
 });
+listingSchema.index({ category: 1, _id: 1 });
+
+listingSchema.index(
+    { title: "text", location: "text", country: "text", description: "text" },
+    { weights: { title: 10, location: 5, country: 3, description: 1 }, name: "listing_text" }
+);
 
 const Listing = mongoose.model("Listing", listingSchema);
 module.exports = Listing;
