@@ -1,123 +1,149 @@
-if(process.env.NODE_ENV != "production") {
+if (process.env.NODE_ENV !== "production") {
     require("dotenv").config();
 }
 
-const dns = require("dns");
-dns.setServers(["8.8.8.8"]);
-
 const express = require("express");
-
-const app = express();
-app.set("trust proxy", 1);
-
-const mongoose = require("mongoose");
 const path = require("path");
 const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
 const session = require("express-session");
 const MongoStore = require("connect-mongo");
-
 const flash = require("connect-flash");
 const passport = require("passport");
-const localStategy = require("passport-local");
+const LocalStrategy = require("passport-local");
+const helmet = require("helmet");
+const { rateLimit } = require("express-rate-limit");
+const sanitizeRequest = require("./utils/sanitize.js");
 
-const multer = require("multer");
-const { storage } = require("./cloudConfig.js"); // the file we just created
-const upload = multer({ storage });
-
+const listingController = require("./controllers/listings.js");
+const wrapAsync = require("./utils/wrapAsync.js");
 
 const User = require("./models/user.js");
-
 const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 const adminRouter = require("./routes/admin.js");
 
-const dbURL = process.env.ATLASDB_URL;
+const isProd = process.env.NODE_ENV === "production";
+const isTest = process.env.NODE_ENV === "test";
 
+const app = express();
+app.set("trust proxy", 1);
 
-main()
-    .then(()=>{
-        console.log("conneted to DB");
-    })
-    .catch((err)=>{
-        console.log(err);
-    });
-async function main() {    
-    await mongoose.connect(dbURL);
-}
-
-
+app.engine("ejs", ejsMate);
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
-app.use(express.urlencoded({extended: true}));
+
+// Security headers. Starts in report-only mode so nothing breaks;
+// check the browser console, adjust the lists, then set reportOnly: false.
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            useDefaults: true,
+            reportOnly: true,
+            directives: {
+                "script-src": ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://cdnjs.cloudflare.com"],
+                "style-src": ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://cdnjs.cloudflare.com", "https://fonts.googleapis.com"],
+                "font-src": ["'self'", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
+                "img-src": ["'self'", "data:", "blob:", "https://res.cloudinary.com", "https://*.geoapify.com"],
+                "connect-src": ["'self'", "https://api.geoapify.com", "https://maps.geoapify.com"],
+            },
+        },
+    })
+);
+
+app.use(express.urlencoded({ extended: true }));
+app.use(sanitizeRequest);
 app.use(methodOverride("_method"));
-app.engine("ejs", ejsMate);
-app.use(express.static(path.join(__dirname, "/public")));
+app.use(express.static(path.join(__dirname, "public")));
 
-
-const store = MongoStore.create({
-    mongoUrl: dbURL,
-    crypto: {
-        secret: process.env.SECRET_KEY,
-    },
-    touchAfter: 24 * 60 * 60,
-});
-
-store.on("error", (req, res)=> { console.log("Err in Mongo session store: ")})
-const sessionOption = {
-    store,
-    secret: process.env.SECRET_KEY,
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        maxAge: 7 * 24 * 60 * 60 * 1000
-    }
+// Sessions: Mongo store in dev/prod, in-memory store in tests
+const store = isTest
+    ? undefined
+    : MongoStore.create({
+          mongoUrl: process.env.ATLASDB_URL,
+          crypto: { secret: process.env.SECRET_KEY },
+          touchAfter: 24 * 60 * 60,
+      });
+if (store) {
+    store.on("error", (err) => console.error("Mongo session store error:", err));
 }
 
-
-app.use(session(sessionOption));
+app.use(
+    session({
+        store,
+        secret: process.env.SECRET_KEY,
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+            httpOnly: true,
+            secure: isProd,
+            sameSite: "lax",
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+        },
+    })
+);
 app.use(flash());
 
 app.use(passport.initialize());
 app.use(passport.session());
-passport.use(new localStategy(User.authenticate()));
-
+passport.use(new LocalStrategy(User.authenticate()));
 passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
 
-
-app.use((req, res, next)=>{
+app.use((req, res, next) => {
     res.locals.success = req.flash("success");
     res.locals.error = req.flash("error");
     res.locals.currUser = req.user;
     next();
 });
 
-app.use("/", userRouter);
-app.use("/listings", listingRouter);
-app.use("/", listingRouter);
-app.use("/listings/:id/reviews", reviewRouter);
-app.use("/admin", adminRouter);
+// Rate limit login/signup (POST only). Must come after session + flash.
+// Check these paths against your routes/user.js.
+if (!isTest) {
+    const authLimiter = rateLimit({
+        windowMs: 15 * 60 * 1000,
+        limit: 10,
+        standardHeaders: true,
+        legacyHeaders: false,
+        skipSuccessfulRequests: true,
+        handler: (req, res) => {
+            req.flash("error", "Too many attempts. Please try again in 15 minutes.");
+            res.redirect("/login");
+        },
+    });
+    app.post(["/login", "/signup"], authLimiter);
+}
 
+app.use("/", userRouter);
+
+// Homepage
+app.get("/", wrapAsync(listingController.index));
+
+// Listing routes
+app.use("/listings", listingRouter);
+
+// Reviews
+app.use("/listings/:id/reviews", reviewRouter);
+
+// Admin
+app.use("/admin", adminRouter);
 
 app.use((req, res) => {
     res.status(404).render("undefined/sample", {
-        message: "Oops! Looks like this page went on vacation."
+        message: "Oops! Looks like this page went on vacation.",
     });
 });
 
-
-
-app.use((err, req, res, next)=>{
+app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
     const statusCode = err.statusCode || 500;
-    const message = err.message || "Something went wrong";
+    if (statusCode === 500) console.error(err);
+    const message =
+        statusCode === 500 && isProd
+            ? "Something went wrong"
+            : err.message || "Something went wrong";
     res.status(statusCode).send(message);
 });
 
-app.listen(8080, ()=>{
-    console.log("server is listening to port");
-});
+module.exports = app;
