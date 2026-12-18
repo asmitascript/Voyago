@@ -1,4 +1,16 @@
 const Listing = require("../models/listings");
+
+const geocode = require("../utils/geocode.js");
+
+// Turns a geocoding failure into a message a visitor can act on
+const geocodeMessage = (reason) => {
+  if (reason === "empty") return "Please enter a location.";
+  if (reason === "no-match") return "We couldn't find that location. Try adding the city and country.";
+  if (reason === "timeout" || reason === "network") return "The map service is slow right now. Please try again in a moment.";
+  return "We couldn't look up that location right now. Please try again.";
+};
+
+
 const GEOAPIFY_KEY = process.env.GEOAPIFY_KEY;
 
 const categoryKeywords = [
@@ -147,24 +159,11 @@ module.exports.showListing = async (req, res)=>{
 //Create Route
 module.exports.create = async (req, res) => {
   try {
-    // Extract location from the form
-    const location = req.body.listing.location;
-
-    // Call Geoapify forward geocoding API
-    const geoUrl = `https://api.geoapify.com/v1/geocode/search?text=${encodeURIComponent(
-      location
-    )}&apiKey=${process.env.GEOAPIFY_KEY}`;
-
-    const geoResponse = await fetch(geoUrl);
-    const geoData = await geoResponse.json();
-
-    if (!geoData.features || geoData.features.length === 0) {
-      req.flash("error", "Could not geocode the provided location.");
+    const geo = await geocode(req.body.listing.location);
+    if (!geo.ok) {
+      req.flash("error", geocodeMessage(geo.reason));
       return res.redirect("/listings/new");
     }
-
-    const geometry = geoData.features[0].geometry; // GeoJSON format
-    // console.log("Geoapify geometry:", geometry);
 
     // Handle image upload if present
     let image = {};
@@ -175,20 +174,17 @@ module.exports.create = async (req, res) => {
       };
     }
 
-    // Create new listing
     const newListing = new Listing(req.body.listing);
     newListing.owner = req.user._id;
     if (req.file) newListing.image = image;
-    newListing.geometry = geometry;
+    newListing.geometry = geo.geometry;
 
-    // Save to DB
     await newListing.save();
 
     req.flash("success", "New Listing Created!");
     res.redirect("/listings");
-
   } catch (err) {
-    // console.error("Error creating listing:", err);
+    console.error(err);
     req.flash("error", "Something went wrong while creating the listing.");
     res.redirect("/listings");
   }
@@ -216,22 +212,15 @@ module.exports.update = async (req, res) => {
       return res.redirect("/listings");
     }
 
-    // Update coordinates if location has changed
-    if (req.body.listing.location && req.body.listing.location !== listing.location) {
-      const location = req.body.listing.location;
-      const geoUrl = `https://api.geoapify.com/v1/geocode/search?text=${encodeURIComponent(
-        location
-      )}&apiKey=${process.env.GEOAPIFY_KEY}`;
-
-      const geoResponse = await fetch(geoUrl);
-      const geoData = await geoResponse.json();
-
-      if (geoData.features && geoData.features.length > 0) {
-        listing.geometry = geoData.features[0].geometry;
-        // console.log("Updated coordinates:", listing.geometry);
-      } else {
-        req.flash("warning", "Could not geocode the new location. Coordinates not updated.");
+    // Look up new coordinates only when the location text has changed
+    const newLocation = req.body.listing.location;
+    if (newLocation && newLocation !== listing.location) {
+      const geo = await geocode(newLocation);
+      if (!geo.ok) {
+        req.flash("error", geocodeMessage(geo.reason));
+        return res.redirect(`/listings/${id}/edit`);
       }
+      listing.geometry = geo.geometry;
     }
 
     // Update listing fields
@@ -249,17 +238,8 @@ module.exports.update = async (req, res) => {
     req.flash("success", "Listing Updated!");
     res.redirect(`/listings/${id}`);
   } catch (err) {
-    // console.error(err);
+    console.error(err);
     req.flash("error", "Something went wrong while updating the listing.");
     res.redirect("/listings");
   }
-};
-
-
-//Delete 
-module.exports.delete = async(req, res)=>{
-    let {id} = req.params;
-    await Listing.findByIdAndDelete(id);
-    req.flash("success", "Listing deleted successfully!");
-    res.redirect("/listings");
 };
