@@ -18,6 +18,9 @@ const sanitizeRequest = require("./utils/sanitize.js");
 const listingController = require("./controllers/listings.js");
 const wrapAsync = require("./utils/wrapAsync.js");
 
+const resizeImage = require("./utils/imageUrl.js");
+
+
 const User = require("./models/user.js");
 const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
@@ -29,6 +32,7 @@ const isTest = process.env.NODE_ENV === "test";
 
 const app = express();
 app.set("trust proxy", 1);
+app.locals.img = resizeImage; // usable in any EJS view as img(url, width)
 
 app.engine("ejs", ejsMate);
 app.set("view engine", "ejs");
@@ -45,7 +49,7 @@ app.use(
                 "script-src": ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://cdnjs.cloudflare.com"],
                 "style-src": ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://cdnjs.cloudflare.com", "https://fonts.googleapis.com"],
                 "font-src": ["'self'", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net"],
-                "img-src": ["'self'", "data:", "blob:", "https://res.cloudinary.com", "https://*.geoapify.com"],
+                "img-src": ["'self'", "data:", "blob:", "https://res.cloudinary.com", "https://images.unsplash.com", "https://*.geoapify.com"],
                 "connect-src": ["'self'", "https://api.geoapify.com", "https://maps.geoapify.com"],
             },
         },
