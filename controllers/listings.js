@@ -1,78 +1,103 @@
 const Listing = require("../models/listings");
 const GEOAPIFY_KEY = process.env.GEOAPIFY_KEY;
 
+const categoryKeywords = [
+  "mountains", "cozy beach", "resorts", "hotels",
+  "forest", "castle", "farms", "cities",
+  "camping", "island"
+];
 
+// Makes user text safe inside a regular expression (stops "(" or "[" from crashing the search)
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Partial-match search, used for multi-word queries and as a fallback
+function buildRegexFilter(base, words) {
+  const filter = { ...base, $or: [] };
+  for (const word of words) {
+    const regex = new RegExp(escapeRegex(word), "i");
+    filter.$or.push(
+      { title: { $regex: regex } },
+      { location: { $regex: regex } },
+      { country: { $regex: regex } },
+      { description: { $regex: regex } }
+    );
+  }
+  return filter;
+}
 // Index
 module.exports.index = async (req, res) => {
   try {
-    const { q, category } = req.query;
-    let searchQuery = {};
+    const rawQuery = typeof req.query.q === "string" ? req.query.q : "";
+    const q = rawQuery.trim().toLowerCase();
+    const category =
+      typeof req.query.category === "string" ? req.query.category.trim().toLowerCase() : "";
 
-    // Category filter
-    if (category && category.trim() !== "") {
-      searchQuery.category = category.toLowerCase();
+    // Filters that always apply
+    const base = {};
+    if (category) base.category = category;
+
+    // Work out the search words (a recognised category phrase becomes a category filter)
+    let words = [];
+    if (q) {
+      let text = q;
+      const categoryMatch = categoryKeywords.find((cat) => text.includes(cat));
+      if (categoryMatch && !base.category) {
+        base.category = categoryMatch;
+        text = text.replace(categoryMatch, " ");
+      }
+      words = text
+        .split(/\s+/)
+        .map((w) => w.replace(/["\\]/g, "").replace(/^-+/, ""))
+        .filter(Boolean);
     }
 
-    // Search filter
-    if (q && q.trim() !== "") {
-      const fullQuery = q.trim().toLowerCase();
-
-      const categoryKeywords = [
-        "mountains", "cozy beach", "resorts", "hotels",
-        "forest", "castle", "farms", "cities",
-        "camping", "island"
-      ];
-
-      const categoryMatch = categoryKeywords.find(cat =>
-        fullQuery.includes(cat)
-      );
-
-      if (categoryMatch && !searchQuery.category) {
-        searchQuery.category = categoryMatch;
-      }
-
-      const keywords = fullQuery.split(/\s+/);
-
-      searchQuery.$or = [];
-
-      for (let kw of keywords) {
-        const regex = new RegExp(kw, "i");
-
-        searchQuery.$or.push(
-          { title: { $regex: regex } },
-          { location: { $regex: regex } },
-          { country: { $regex: regex } },
-          { description: { $regex: regex } }
-        );
-      }
-    }
-
-    // Pagination
     const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = 9;
-    const skip = (page - 1) * limit;
 
-    const totalListings = await Listing.countDocuments(searchQuery);
-    const totalPages = Math.ceil(totalListings / limit);
+    // Count, clamp the page number, then fetch one page, for a given filter
+    const runQuery = async (filter, ranked) => {
+      const isEmpty = Object.keys(filter).length === 0;
+      const total = isEmpty
+        ? await Listing.estimatedDocumentCount() // metadata only, no scan
+        : await Listing.countDocuments(filter);
+      const totalPages = Math.ceil(total / limit);
+      const currentPage = Math.min(page, Math.max(1, totalPages));
+      const skip = (currentPage - 1) * limit;
 
-    const allListings = await Listing.find(searchQuery)
-      .populate("owner")
-      .skip(skip)
-      .limit(limit);
+      const cursor = ranked
+        ? Listing.find(filter, { score: { $meta: "textScore" } }).sort({ score: { $meta: "textScore" }, _id: 1 })
+        : Listing.find(filter).sort({ _id: 1 });
+      const listings = await cursor.populate("owner").skip(skip).limit(limit);
+
+      return { listings, totalPages, currentPage };
+    };
+
+    let result;
+    if (words.length === 1) {
+      // One word: fast path through the text index
+      result = await runQuery({ ...base, $text: { $search: words[0] } }, true);
+      if (result.listings.length === 0 && result.totalPages === 0) {
+        // No whole-word match; fall back to partial matching ("lis" finds Lisbon)
+        result = await runQuery(buildRegexFilter(base, words), false);
+      }
+    } else if (words.length > 1) {
+      result = await runQuery(buildRegexFilter(base, words), false);
+    } else {
+      result = await runQuery(base, false);
+    }
 
     res.render("listings/index.ejs", {
-      allListings,
-      selectedCategory: category || searchQuery.category || "",
-      query: q || "",
-      currentPage: page,
-      totalPages
+      allListings: result.listings,
+      selectedCategory: base.category || "",
+      query: rawQuery,
+      currentPage: result.currentPage,
+      totalPages: result.totalPages,
     });
-
   } catch (err) {
+    console.error(err);
     res.status(500).send("Server Error");
   }
 };
-
 
 //user listing Index
 module.exports.myListings = async (req, res) => {

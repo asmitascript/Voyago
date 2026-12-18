@@ -166,7 +166,7 @@
                 No stays found. Try another search or category.
             </p>
         <% } else { %>
-            <% for(let listing of allListings) { %>
+            <% for (const [i, listing] of allListings.entries()) { %>
                     <a href="/listings/<%= listing._id %>" class="listing-link col">
 
                         <div class="card listing-card">
@@ -174,10 +174,11 @@
                             <div class="listing-image-wrapper">
 
                                 <img
-                                    src="<%= listing.image.url %>"
+                                    src="<%= img(listing.image.url, 600) %>"
                                     class="card-img-top"
                                     alt="Image of <%= listing.title %>"
-                                    loading="lazy">
+                                    loading="<%= i < 3 ? 'eager' : 'lazy' %>"
+                                    fetchpriority="<%= i < 3 ? 'high' : 'auto' %>">
 
                                 <span class="listing-brand">V.</span>
 

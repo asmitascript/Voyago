@@ -1,0 +1,61 @@
+{
+  "label": "before",
+  "date": "2026-12-18T06:40:02.683Z",
+  "totalListings": 50101,
+  "results": [
+    {
+      "Query": "Category filter (castle)",
+      "Scan type": "COLLSCAN (reads everything)",
+      "Page docs examined": 85,
+      "Page server ms": 0,
+      "Count docs examined": 50101,
+      "Count server ms": 43,
+      "Find ms (with network)": 102
+    },
+    {
+      "Query": "Category filter, page 40",
+      "Scan type": "COLLSCAN (reads everything)",
+      "Page docs examined": 3588,
+      "Page server ms": 2,
+      "Count docs examined": 50101,
+      "Count server ms": 41,
+      "Find ms (with network)": 102
+    },
+    {
+      "Query": "Search: one word (lisbon)",
+      "Scan type": "COLLSCAN (reads everything)",
+      "Page docs examined": 496,
+      "Page server ms": 1,
+      "Count docs examined": 50101,
+      "Count server ms": 141,
+      "Find ms (with network)": 102
+    },
+    {
+      "Query": "Search: three words (quiet view paris)",
+      "Scan type": "COLLSCAN (reads everything)",
+      "Page docs examined": 38,
+      "Page server ms": 0,
+      "Count docs examined": 50101,
+      "Count server ms": 166,
+      "Find ms (with network)": 103
+    },
+    {
+      "Query": "Search: 'cozy beach goa'",
+      "Scan type": "COLLSCAN (reads everything)",
+      "Page docs examined": 81,
+      "Page server ms": 0,
+      "Count docs examined": 50101,
+      "Count server ms": 248,
+      "Find ms (with network)": 103
+    },
+    {
+      "Query": "No filter, page 500 (deep page)",
+      "Scan type": "COLLSCAN (reads everything)",
+      "Page docs examined": 4500,
+      "Page server ms": 2,
+      "Count docs examined": 50101,
+      "Count server ms": 35,
+      "Find ms (with network)": 103
+    }
+  ]
+}
